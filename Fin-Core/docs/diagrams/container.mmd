@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph Client
+        Browser["Browser"]
+    end
+
+    subgraph Runtime["Docker Compose / local runtime"]
+        direction TB
+        NGINX["nginx:80<br/>frontend container"]
+        APP["Spring Boot:8080<br/>backend container"]
+        PG[("postgres:5432<br/>postgres-data volume")]
+        KAFKA[("kafka:9092<br/>KRaft broker, optional profile")]
+        REDIS[("redis:6379<br/>optional profile")]
+    end
+
+    Browser -->|SPA assets| NGINX
+    Browser -->|/api and JWT| APP
+    APP -->|JDBC| PG
+    APP -.->|notification events| KAFKA
+    APP -.->|future cache/session use| REDIS

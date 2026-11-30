@@ -1,0 +1,20 @@
+flowchart LR
+    User["Sandbox user / operator"]
+    Browser["Browser"]
+    SPA["React SPA served by nginx"]
+    API["FinCore Spring Boot API"]
+    DB[("PostgreSQL 16")]
+    Kafka[("Kafka topic: fincore.notifications")]
+    Redis[("Redis")]
+    Audit[("Audit logs in PostgreSQL")]
+    Gateway["Sandbox payment + email gateways"]
+
+    User --> Browser
+    Browser --> SPA
+    SPA -->|REST over HTTP with Bearer JWT| API
+    User -.->|Swagger UI via browser| API
+    API -->|JPA and Flyway| DB
+    API -->|double-entry postings and audit records| Audit
+    API -.->|KAFKA_ENABLED=true| Kafka
+    API -.->|configured but not used by current business logic| Redis
+    API -->|simulated outcomes only| Gateway

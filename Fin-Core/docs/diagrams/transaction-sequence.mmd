@@ -1,0 +1,34 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant CT as TransactionController
+    participant TS as TransactionService
+    participant DB as PostgreSQL
+    participant LS as LedgerService
+    participant NS as NotificationService
+    participant RE as RiskEngine
+
+    C->>CT: POST /api/transactions/transfer
+    CT->>TS: transfer(source, target, amount, key)
+    TS->>DB: Find by idempotency key
+    alt same key and same payload
+        DB-->>TS: Existing transaction
+        TS-->>CT: Original TransactionResponse
+    else new key
+        TS->>DB: SELECT source/target accounts FOR UPDATE
+        TS->>TS: Validate active status, currency, limits, funds
+        TS->>DB: Save PENDING transaction and reference
+        TS->>LS: post(transaction, principal, fee)
+        LS->>LS: Verify debits equal credits
+        LS->>DB: Save balanced LedgerEntry rows
+        TS->>DB: Update balances, set POSTED, write audit log
+        TS->>NS: Notify transaction recipient
+        NS->>DB: Save Notification
+        TS->>RE: evaluate(transaction)
+        RE->>DB: Save RiskAssessment
+        opt score at or above auto-case-score
+            RE->>DB: Save InvestigationCase and risk-alert Notification
+        end
+        TS-->>CT: TransactionResponse
+    end
+    CT-->>C: 200 OK or 409/4xx on conflict/validation

@@ -1,0 +1,47 @@
+# Maven / Java
+**/target/
+**/*.class
+**/*.jar
+**/*.war
+**/*.ear
+
+# Node / frontend
+**/node_modules/
+**/dist/
+**/build/
+**/.vite/
+**/*.tsbuildinfo
+**/npm-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
+
+# Environment and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+
+# IDE and editors
+**/.idea/
+**/*.iml
+**/*.ipr
+**/*.iws
+**/.vscode/
+**/.settings/
+**/.classpath
+**/.project
+**/.factorypath
+
+# Logs and operating system files
+**/logs/
+**/*.log
+**/*.log.*
+**/hs_err_pid*
+**/replay_pid*
+**/.DS_Store
+**/Thumbs.db
+**/*.swp
+**/*.tmp
